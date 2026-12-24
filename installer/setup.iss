@@ -6,7 +6,7 @@
 AppId={{5E0B6B0C-6C1B-4E0E-9B1A-6D2A7E3C9F41}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppPublisher=LaptoBoost
+AppPublisher=Sayvtech Solutions
 DefaultDirName={autopf}\{#AppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin

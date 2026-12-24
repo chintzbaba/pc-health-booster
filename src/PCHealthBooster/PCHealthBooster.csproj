@@ -17,8 +17,8 @@
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
     <Product>PC Health Booster</Product>
     <AssemblyTitle>PC Health Booster</AssemblyTitle>
-    <Company>LaptoBoost</Company>
-    <Copyright>Copyright (c) 2026 LaptoBoost</Copyright>
+    <Company>Sayvtech Solutions</Company>
+    <Copyright>Copyright (c) 2026 Sayvtech Solutions</Copyright>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- Keeps output at bin\Debug\... so launch.json / scripts have a predictable path -->
     <AppendPlatformToOutputPath>false</AppendPlatformToOutputPath>
