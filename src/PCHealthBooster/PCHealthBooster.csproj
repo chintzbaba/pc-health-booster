@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>PCHealthBooster</AssemblyName>
+    <RootNamespace>PCHealthBooster</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <SelfContained>false</SelfContained>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ApplicationIcon>Resources\app.ico</ApplicationIcon>
+    <Product>PC Health Booster</Product>
+    <AssemblyTitle>PC Health Booster</AssemblyTitle>
+    <Company>LaptoBoost</Company>
+    <Copyright>Copyright (c) 2026 LaptoBoost</Copyright>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Keeps output at bin\Debug\... so launch.json / scripts have a predictable path -->
+    <AppendPlatformToOutputPath>false</AppendPlatformToOutputPath>
+    <!-- Custom Main (Program.cs) so the headless self-test mode can run before WPF starts -->
+    <StartupObject>PCHealthBooster.Program</StartupObject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+    <Resource Include="Resources\app.ico" />
+    <Content Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+    <PackageReference Include="System.Management" Version="8.0.0" />
+    <PackageReference Include="WPF-UI" Version="3.0.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Lets the unit-test project exercise internal parsers without making them public -->
+    <InternalsVisibleTo Include="PCHealthBooster.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,69 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using PCHealthBooster.Services;
+
+namespace PCHealthBooster.ViewModels;
+
+public sealed partial class StartupItem(StartupEntry entry, Func<StartupItem, bool, bool> apply) : ObservableObject
+{
+    private bool _isEnabled = entry.IsEnabled;
+
+    public StartupEntry Entry { get; } = entry;
+    public string DisplayName { get; } = entry.Name.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) ? entry.Name[..^4] : entry.Name;
+
+    public string Detail { get; } = string.Join("  ·  ", new[]
+    {
+        entry.TargetMissing ? "Program no longer installed" : entry.Publisher,
+        entry.IsAllUsers ? "All users" : "Only you"
+    }.Where(s => s.Length > 0));
+
+    /// <summary>Applies the change to Windows first; if that fails the switch goes back.</summary>
+    public bool IsEnabled
+    {
+        get => _isEnabled;
+        set
+        {
+            if (_isEnabled == value) return;
+            if (apply(this, value)) _isEnabled = value;
+            OnPropertyChanged();
+        }
+    }
+}
+
+public sealed partial class StartupViewModel(IStartupService service) : PageViewModel
+{
+    public ObservableCollection<StartupItem> Items { get; } = [];
+
+    [ObservableProperty] private bool _isEmpty;
+
+    public override IAsyncRelayCommand LoadCommand => RefreshCommand;
+
+    [RelayCommand]
+    private Task RefreshAsync() => RunAsync("Reading startup apps", async () =>
+    {
+        var entries = await service.GetEntriesAsync();
+        Items.Clear();
+        foreach (var entry in entries) Items.Add(new StartupItem(entry, Apply));
+        IsEmpty = Items.Count == 0;
+        return Summary();
+    });
+
+    private bool Apply(StartupItem item, bool enabled)
+    {
+        try
+        {
+            service.SetEnabled(item.Entry, enabled);
+            StatusMessage = enabled ? $"{item.DisplayName} will start with Windows." : $"{item.DisplayName} won't start with Windows any more.";
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Changing startup app {item.Entry.Name}", ex);
+            StatusMessage = $"Couldn't change {item.DisplayName}: {ex.Message}";
+            return false;
+        }
+    }
+
+    private string Summary() => $"{Items.Count(i => i.IsEnabled)} of {Items.Count} are on.";
+}

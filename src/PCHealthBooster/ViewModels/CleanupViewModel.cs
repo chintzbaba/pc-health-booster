@@ -1,0 +1,95 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using PCHealthBooster.Models;
+using PCHealthBooster.Services;
+
+namespace PCHealthBooster.ViewModels;
+
+public sealed partial class CleanupItem(CleanupCategory category) : ObservableObject
+{
+    public CleanupCategory Category { get; } = category;
+
+    [ObservableProperty] private bool _isSelected = category.SelectedByDefault;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SizeText))]
+    private CleanupScan? _scan;
+
+    public string SizeText => Scan switch
+    {
+        null => "",
+        { Files: 0 } => "Nothing to clean",
+        var s => ByteSize.Format(s.Bytes)
+    };
+}
+
+public sealed partial class CleanupViewModel(ICleanupService service, IDialogs dialogs) : PageViewModel
+{
+    public ObservableCollection<CleanupItem> Items { get; } = [];
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CleanCommand))]
+    private long _selectedBytes;
+
+    [ObservableProperty] private string _cleanButtonText = "Clean";
+
+    public override IAsyncRelayCommand LoadCommand => ScanCommand;
+
+    [RelayCommand]
+    private Task ScanAsync() => RunAsync("Looking for files you can remove", async () =>
+    {
+        await RescanAsync();
+        var total = Items.Sum(i => i.Scan?.Bytes ?? 0);
+        return total == 0 ? "Nothing to clean up." : $"Found {ByteSize.Format(total)} that can be removed.";
+    });
+
+    private bool CanClean() => SelectedBytes > 0;
+
+    [RelayCommand(CanExecute = nameof(CanClean))]
+    private async Task CleanAsync()
+    {
+        var chosen = Items.Where(i => i.IsSelected && i.Scan?.Files > 0).ToList();
+        if (chosen.Count == 0) return;
+
+        var list = string.Join(Environment.NewLine, chosen.Select(i => $"•  {i.Category.Name} ({i.SizeText})"));
+        if (!await dialogs.ConfirmAsync("Permanently delete these files?",
+                $"{list}{Environment.NewLine}{Environment.NewLine}This can't be undone. Files in use are left alone.", "Delete")) return;
+
+        await RunAsync("Cleaning", async () =>
+        {
+            long freed = 0, skipped = 0;
+            var notes = new List<string>();
+            foreach (var item in chosen)
+            {
+                var result = await service.CleanAsync(item.Category);
+                freed += result.BytesFreed;
+                skipped += result.FilesSkipped;
+                if (result.Note is not null) notes.Add(result.Note);
+            }
+            await RescanAsync();
+            var message = $"Freed {ByteSize.Format(freed)}.";
+            if (skipped > 0) message += $" {skipped:N0} files in use were left alone.";
+            return string.Join(" ", notes.Prepend(message));
+        });
+    }
+
+    private async Task RescanAsync()
+    {
+        if (Items.Count == 0)
+            foreach (var category in service.GetCategories())
+            {
+                var item = new CleanupItem(category);
+                item.PropertyChanged += (_, _) => UpdateSelection();
+                Items.Add(item);
+            }
+        foreach (var item in Items) item.Scan = await service.ScanAsync(item.Category);
+        UpdateSelection();
+    }
+
+    private void UpdateSelection()
+    {
+        SelectedBytes = Items.Where(i => i.IsSelected).Sum(i => i.Scan?.Bytes ?? 0);
+        CleanButtonText = SelectedBytes > 0 ? $"Clean {ByteSize.Format(SelectedBytes)}" : "Clean";
+    }
+}

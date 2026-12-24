@@ -1,0 +1,27 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.9.34714.143
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PCHealthBooster", "src\PCHealthBooster\PCHealthBooster.csproj", "{8C6F5E10-9C2A-4B7E-9C3D-1A2B3C4D5E6F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PCHealthBooster.Tests", "tests\PCHealthBooster.Tests\PCHealthBooster.Tests.csproj", "{B7D3A1E2-4C5F-4A6B-8E9D-0F1A2B3C4D5E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8C6F5E10-9C2A-4B7E-9C3D-1A2B3C4D5E6F}.Debug|x64.ActiveCfg = Debug|x64
+		{8C6F5E10-9C2A-4B7E-9C3D-1A2B3C4D5E6F}.Debug|x64.Build.0 = Debug|x64
+		{8C6F5E10-9C2A-4B7E-9C3D-1A2B3C4D5E6F}.Release|x64.ActiveCfg = Release|x64
+		{8C6F5E10-9C2A-4B7E-9C3D-1A2B3C4D5E6F}.Release|x64.Build.0 = Release|x64
+		{B7D3A1E2-4C5F-4A6B-8E9D-0F1A2B3C4D5E}.Debug|x64.ActiveCfg = Debug|x64
+		{B7D3A1E2-4C5F-4A6B-8E9D-0F1A2B3C4D5E}.Debug|x64.Build.0 = Debug|x64
+		{B7D3A1E2-4C5F-4A6B-8E9D-0F1A2B3C4D5E}.Release|x64.ActiveCfg = Release|x64
+		{B7D3A1E2-4C5F-4A6B-8E9D-0F1A2B3C4D5E}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

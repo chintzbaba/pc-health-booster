@@ -1,0 +1,77 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using PCHealthBooster.ViewModels;
+using Wpf.Ui.Appearance;
+
+namespace PCHealthBooster.Services;
+
+/// <summary>
+/// CI check: PCHealthBooster.exe --uitest folder. Opens every page in both themes, waits for it to load,
+/// saves a picture, and fails on exceptions, broken bindings or pages that never finish loading.
+/// </summary>
+internal sealed class UiSmokeTest(string folder) : TraceListener
+{
+    private readonly List<string> _errors = [];
+
+    public override void Write(string? message) { }
+    public override void WriteLine(string? message) { if (message is not null) _errors.Add($"binding: {message}"); }
+
+    public void Attach(MainWindow window)
+    {
+        Directory.CreateDirectory(folder);
+        PresentationTraceSources.Refresh();
+        PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
+        PresentationTraceSources.DataBindingSource.Listeners.Add(this);
+        Application.Current.DispatcherUnhandledException += (_, e) => { _errors.Add(e.Exception.ToString()); e.Handled = true; };
+        window.Loaded += async (_, _) => await RunAsync(window);
+    }
+
+    private async Task RunAsync(MainWindow window)
+    {
+        try
+        {
+            foreach (var theme in new[] { ApplicationTheme.Dark, ApplicationTheme.Light })
+            {
+                ApplicationThemeManager.Apply(theme, Wpf.Ui.Controls.WindowBackdropType.None);
+                foreach (var page in Enum.GetValues<AppPage>())
+                {
+                    window.GoTo(page);
+                    await Task.Delay(1000);
+                    var model = (window.CurrentPage as FrameworkElement)?.DataContext as PageViewModel;
+                    if (window.CurrentPage is null) _errors.Add($"{page}: page did not open");
+                    for (var i = 0; model is { IsBusy: true } && i < 90; i++) await Task.Delay(1000);
+                    if (model is { IsBusy: true }) _errors.Add($"{page}: still loading after 90 seconds");
+                    if (model?.StatusMessage.StartsWith("That didn't work", StringComparison.Ordinal) == true) _errors.Add($"{page}: {model.StatusMessage}");
+                    await Task.Delay(500);
+                    await window.Dispatcher.InvokeAsync(() => Capture(window, $"{theme}-{page}.png"), DispatcherPriority.ApplicationIdle);
+                }
+            }
+        }
+        catch (Exception ex) { _errors.Add(ex.ToString()); }
+
+        File.WriteAllLines(Path.Combine(folder, "errors.txt"), _errors);
+        Application.Current.Shutdown(_errors.Count == 0 ? 0 : 1);
+    }
+
+    private void Capture(Window window, string name)
+    {
+        var root = (FrameworkElement)window.Content;
+        var visual = new DrawingVisual();
+        using (var context = visual.RenderOpen())
+        {
+            var area = new Rect(0, 0, root.ActualWidth, root.ActualHeight);
+            context.DrawRectangle((Brush)Application.Current.FindResource("ApplicationBackgroundBrush"), null, area);
+            context.DrawRectangle(new VisualBrush(root) { Stretch = Stretch.None }, null, area);
+        }
+        var bitmap = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(visual);
+        var encoder = new PngBitmapEncoder { Frames = { BitmapFrame.Create(bitmap) } };
+        using var file = File.Create(Path.Combine(folder, name));
+        encoder.Save(file);
+    }
+}

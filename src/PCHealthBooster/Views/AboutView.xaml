@@ -1,0 +1,23 @@
+<Page x:Class="PCHealthBooster.Views.AboutView"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="About" Style="{StaticResource PageStyle}">
+    <StackPanel Style="{StaticResource PageBody}">
+        <TextBlock Text="PC Health Booster" Style="{StaticResource PageTitle}"/>
+        <TextBlock x:Name="VersionText" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+
+        <TextBlock Text="Privacy" Style="{StaticResource SectionTitle}"/>
+        <TextBlock TextWrapping="Wrap" Text="This app works entirely on your PC. It doesn't collect or send any data, and it never connects to the internet."/>
+
+        <TextBlock Text="About the health figures" Style="{StaticResource SectionTitle}"/>
+        <TextBlock TextWrapping="Wrap" Text="Percentages come from what your drives and battery report about themselves. Any drive can fail without warning, so always keep a backup of important files."/>
+
+        <TextBlock Text="Help and troubleshooting" Style="{StaticResource SectionTitle}"/>
+        <TextBlock TextWrapping="Wrap" Text="If something goes wrong, the log file shows what happened."/>
+        <ui:Button Content="Open log folder" Click="OnOpenLogs" Margin="0,12,0,0"/>
+
+        <TextBlock Text="Open-source software" Style="{StaticResource SectionTitle}"/>
+        <TextBlock TextWrapping="Wrap" Style="{StaticResource Muted}" Text="Built with .NET, WPF UI by Leszek Pomianowski and contributors, and the .NET Community Toolkit, all under the MIT License. Full notices are in THIRD-PARTY-NOTICES.txt in the app folder."/>
+    </StackPanel>
+</Page>
