@@ -24,6 +24,8 @@ public partial class App : Application
                 MessageBox.Show($"Something went wrong: {args.Exception.Message}\n\nDetails were saved to {Log.Folder}.",
                     "PC Health Booster", MessageBoxButton.OK, MessageBoxImage.Error);
             args.Handled = true;
+            // If the window never opened, don't linger invisibly and block the next launch.
+            if (MainWindow is not { IsLoaded: true }) Shutdown(1);
         };
 
         var window = new MainWindow();

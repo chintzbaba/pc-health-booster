@@ -17,11 +17,11 @@ function Invoke-Checked([string]$Name, [scriptblock]$Action) {
     if ($LASTEXITCODE) { throw "$Name failed (exit code $LASTEXITCODE)" }
 }
 
-function Start-App([string]$Mode, [string]$Path) {
+function Start-App([string]$Mode, [string]$Path, [int]$Seconds = 300) {
     # Asks for administrator approval when run from a normal window.
     $p = Start-Process "$out/publish/PCHealthBooster.exe" "$Mode `"$Path`"" -PassThru
     $null = $p.Handle   # keeps the exit code readable after the process ends
-    if (-not $p.WaitForExit(600000)) { $p.Kill(); throw "$Mode timed out" }
+    if (-not $p.WaitForExit($Seconds * 1000)) { $p.Kill(); Write-Host "$Mode timed out"; return 1 }
     return $p.ExitCode
 }
 
@@ -42,7 +42,10 @@ if ($code) { throw 'Self-test failed' }
 Write-Host "`n== UI test" -ForegroundColor Cyan
 $code = Start-App '--uitest' "$out/ui"
 Get-Content "$out/ui/errors.txt" -ErrorAction SilentlyContinue
-if ($code -or (Get-ChildItem "$out/ui/*.png").Count -ne 10) { throw 'UI test failed' }
+if ($code -or (Get-ChildItem "$out/ui/*.png").Count -ne 10) { 
+    Get-Content "$env:LOCALAPPDATA/PCHealthBooster/logs/app.log" -Tail 60
+    throw 'UI test failed'
+}
 
 Compress-Archive "$out/publish/*" "$out/release/PCHealthBooster-$Version-portable-x64.zip"
 Write-Host "`nDone. Packages are in $out/release" -ForegroundColor Green

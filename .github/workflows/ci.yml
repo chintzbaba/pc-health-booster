@@ -81,6 +81,24 @@ jobs:
             artifacts/ui
             artifacts/*.json
 
+  # Keeps the latest picture of every page on the "screenshots" branch, for review and the README.
+  screenshots:
+    needs: windows
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-output
+          path: out
+      - run: |
+          mkdir -p out/ui && cd out/ui && git init -q -b screenshots
+          git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q --allow-empty -m "Screenshots of $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" screenshots
+
   release:
     needs: windows
     if: startsWith(github.ref, 'refs/tags/v')
