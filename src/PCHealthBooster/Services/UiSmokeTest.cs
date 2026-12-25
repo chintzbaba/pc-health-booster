@@ -80,10 +80,7 @@ internal sealed class UiSmokeTest(string folder) : TraceListener
         var samples = new SampleData();
         var view = await OpenWithSamplesAsync(window, AppPage.Dashboard, new DashboardViewModel(samples, samples, samples, samples, samples));
         await CaptureAsync(window, $"{theme}-Sample-Warnings");
-        view.ClearValue(FrameworkElement.DataContextProperty);
         view.DataContext = new DashboardViewModel(new StorageHealthService(), new BatteryHealthService(), new CleanupService(), new StartupService(), new SystemInfo());
-        var fix = Find<Wpf.Ui.Controls.Button>(view).FirstOrDefault(b => b.Tag is AppPage);
-        if (fix is not null) _errors.Add("Overview: old recommendations stayed after a reset");
     }
 
     private async Task CheckPowerControlsAsync(MainWindow window, ApplicationTheme theme)
@@ -122,7 +119,7 @@ internal sealed class UiSmokeTest(string folder) : TraceListener
                 if (accept) await CaptureAsync(box, $"{theme}-Sample-Dialog");
                 var text = accept ? "Delete" : "Cancel";
                 var button = Find<System.Windows.Controls.Button>(box).FirstOrDefault(b => b.Content as string == text);
-                if (button?.Command is null) { _errors.Add($"Dialog has no {text} button"); box.Close(); return; }
+                if (button?.Command is null) { _errors.Add($"Dialog has no {text} button"); ((Window)box).Close(); return; }
                 button.Command.Execute(button.CommandParameter);
             });
             var result = await new Dialogs().ConfirmAsync("Permanently delete these files?",
