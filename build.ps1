@@ -42,7 +42,7 @@ if ($code) { throw 'Self-test failed' }
 Write-Host "`n== UI test" -ForegroundColor Cyan
 $code = Start-App '--uitest' "$out/ui"
 Get-Content "$out/ui/errors.txt" -ErrorAction SilentlyContinue
-if ($code -or (Get-ChildItem "$out/ui/*.png").Count -ne 10) { 
+if ($code -or (Get-ChildItem "$out/ui/*.png").Count -ne 16) { 
     Get-Content "$env:LOCALAPPDATA/PCHealthBooster/logs/app.log" -Tail 60
     throw 'UI test failed'
 }

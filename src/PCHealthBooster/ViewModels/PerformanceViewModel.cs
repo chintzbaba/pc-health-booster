@@ -41,9 +41,13 @@ public sealed partial class PerformanceViewModel(IPowerService power, IPageFileS
     private void ShowPower(PowerState state)
     {
         _loading = true;
-        Plans = state.Plans;
-        SelectedPlan = state.Plans.FirstOrDefault(p => p.Id == state.ActivePlan);
+        if (!Plans.SequenceEqual(state.Plans)) Plans = state.Plans;
+        SelectedPlan = Plans.FirstOrDefault(p => p.Id == state.ActivePlan);
         Mode = state.Mode;
+        // Also when the mode is unchanged: after a refused change the buttons must go back.
+        OnPropertyChanged(nameof(IsEfficiency));
+        OnPropertyChanged(nameof(IsBalanced));
+        OnPropertyChanged(nameof(IsPerformance));
         _loading = false;
     }
 

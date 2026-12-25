@@ -50,8 +50,12 @@ internal sealed class UiSmokeTest(string folder) : TraceListener
                     if (model is { IsBusy: true }) _errors.Add($"{page}: still loading after 90 seconds");
                     if (model?.StatusMessage.StartsWith("That didn't work", StringComparison.Ordinal) == true) _errors.Add($"{page}: {model.StatusMessage}");
                     await Task.Delay(500);
-                    await window.Dispatcher.InvokeAsync(() => Capture(window, $"{theme}-{page}.png"), DispatcherPriority.ApplicationIdle);
+                    await CaptureAsync(window, $"{theme}-{page}");
                 }
+                if (theme == ApplicationTheme.Light) (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
+                await CheckWarningsAsync(window, theme);
+                await CheckPowerControlsAsync(window, theme);
+                await CheckDialogAsync(window, theme);
             }
         }
         catch (Exception ex) { _errors.Add(ex.ToString()); }
@@ -60,9 +64,90 @@ internal sealed class UiSmokeTest(string folder) : TraceListener
         Application.Current.Shutdown(_errors.Count == 0 ? 0 : 1);
     }
 
+    private static async Task<FrameworkElement> OpenWithSamplesAsync(MainWindow window, AppPage page, PageViewModel model)
+    {
+        window.GoTo(page);
+        await Task.Delay(500);
+        var view = (FrameworkElement)window.CurrentPage!;
+        view.DataContext = model;
+        await model.LoadCommand.ExecuteAsync(null);
+        await Task.Delay(500);
+        return view;
+    }
+
+    private async Task CheckWarningsAsync(MainWindow window, ApplicationTheme theme)
+    {
+        var samples = new SampleData();
+        var view = await OpenWithSamplesAsync(window, AppPage.Dashboard, new DashboardViewModel(samples, samples, samples, samples, samples));
+        await CaptureAsync(window, $"{theme}-Sample-Warnings");
+        view.ClearValue(FrameworkElement.DataContextProperty);
+        view.DataContext = new DashboardViewModel(new StorageHealthService(), new BatteryHealthService(), new CleanupService(), new StartupService(), new SystemInfo());
+        var fix = Find<Wpf.Ui.Controls.Button>(view).FirstOrDefault(b => b.Tag is AppPage);
+        if (fix is not null) _errors.Add("Overview: old recommendations stayed after a reset");
+    }
+
+    private async Task CheckPowerControlsAsync(MainWindow window, ApplicationTheme theme)
+    {
+        var samples = new SampleData();
+        var model = new PerformanceViewModel(samples, samples, samples);
+        var view = await OpenWithSamplesAsync(window, AppPage.Performance, model);
+        await CaptureAsync(window, $"{theme}-Sample-Performance");
+
+        var modes = Find<RadioButton>(view).ToList();
+        if (modes.Count != 3) { _errors.Add($"Performance: expected 3 power modes, found {modes.Count}"); return; }
+        modes[2].IsChecked = true;
+        await Task.Delay(200);
+        if (samples.Mode != PowerMode.Performance || modes[2].IsChecked != true) _errors.Add("Performance: choosing a power mode had no effect");
+        samples.Refuse = true;
+        modes[0].IsChecked = true;
+        await Task.Delay(200);
+        if (modes[0].IsChecked == true || modes[2].IsChecked != true) _errors.Add("Performance: a refused power mode still looks selected");
+        samples.Refuse = false;
+        var plans = Find<ComboBox>(view).Single();
+        plans.SelectedIndex = 1;
+        await Task.Delay(200);
+        if (samples.Plan != samples.Plans[1].Id || plans.SelectedIndex != 1) _errors.Add("Performance: choosing a power plan had no effect");
+        view.DataContext = new PerformanceViewModel(new PowerService(), new PageFileService(), new Dialogs());
+    }
+
+    private async Task CheckDialogAsync(MainWindow window, ApplicationTheme theme)
+    {
+        foreach (var accept in new[] { false, true })
+        {
+            _ = window.Dispatcher.InvokeAsync(async () =>
+            {
+                await Task.Delay(1000);
+                var box = Application.Current.Windows.OfType<Wpf.Ui.Controls.MessageBox>().FirstOrDefault();
+                if (box is null) { _errors.Add("Dialog did not open"); return; }
+                if (accept) await CaptureAsync(box, $"{theme}-Sample-Dialog");
+                var text = accept ? "Delete" : "Cancel";
+                var button = Find<System.Windows.Controls.Button>(box).FirstOrDefault(b => b.Content as string == text);
+                if (button?.Command is null) { _errors.Add($"Dialog has no {text} button"); box.Close(); return; }
+                button.Command.Execute(button.CommandParameter);
+            });
+            var result = await new Dialogs().ConfirmAsync("Permanently delete these files?",
+                "\u2022  Temporary files (328 MB)\n\u2022  Recycle Bin (1.2 GB)\n\nThis can't be undone. Files in use are left alone.", "Delete");
+            if (result != accept) _errors.Add($"Dialog returned {result} for {(accept ? "Delete" : "Cancel")}");
+        }
+    }
+
+    private static IEnumerable<T> Find<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T match) yield return match;
+            foreach (var nested in Find<T>(child)) yield return nested;
+        }
+    }
+
+    private async Task CaptureAsync(Window window, string name) =>
+        await window.Dispatcher.InvokeAsync(() => Capture(window, $"{name}.png"), DispatcherPriority.ApplicationIdle);
+
     private void Capture(Window window, string name)
     {
-        var root = (FrameworkElement)window.Content;
+        var root = window.Content as FrameworkElement is { ActualWidth: > 200 } content && window is MainWindow
+            ? content : (FrameworkElement)VisualTreeHelper.GetChild(window, 0);
         var visual = new DrawingVisual();
         using (var context = visual.RenderOpen())
         {

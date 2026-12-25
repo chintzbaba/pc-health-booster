@@ -25,9 +25,6 @@ CloseApplications=yes
 [Tasks]
 Name: desktopicon; Description: "Create a desktop shortcut"; Flags: unchecked
 
-[InstallDelete]
-Type: filesandordirs; Name: "{app}\*"
-
 [Files]
 Source: "{#Source}\*"; DestDir: "{app}"; Excludes: "*.pdb"; Flags: recursesubdirs ignoreversion
 

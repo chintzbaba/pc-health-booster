@@ -68,6 +68,25 @@ public class IntegrationTests
     }
 
     [Fact]
+    public void Power_Mode_IsAppliedWhenSupported()
+    {
+        if (!MayChangeSystem) return;
+        var service = new PowerService();
+        var before = service.Read().ActivePlan;
+        try
+        {
+            service.SetPlan(new Guid("381b4222-f694-41f0-9685-ff5bb260df2e"));
+            if (service.Read().Mode is null) return;
+            foreach (var mode in new[] { PowerMode.Performance, PowerMode.Efficiency, PowerMode.Balanced })
+            {
+                service.SetMode(mode);
+                Assert.Equal(mode, service.Read().Mode);
+            }
+        }
+        finally { service.SetPlan(before); }
+    }
+
+    [Fact]
     public void PageFile_CustomAndAutomatic_AreWrittenToWindows()
     {
         var service = new PageFileService();

@@ -15,7 +15,7 @@
                     <RadioButton GroupName="Mode" Content="Balanced: recommended for everyday use" IsChecked="{Binding IsBalanced}"/>
                     <RadioButton GroupName="Mode" Content="Best performance: fastest, uses more power and runs warmer" IsChecked="{Binding IsPerformance}"/>
                 </StackPanel>
-                <TextBlock Text="Power modes work only with the Balanced power plan. Choose it below to use them." Style="{StaticResource Muted}"
+                <TextBlock Text="Power modes need the Balanced power plan and a PC that supports them. Choose Balanced below to use them." Style="{StaticResource Muted}"
                            Visibility="{Binding SupportsModes, Converter={StaticResource VisibleWhen}, ConverterParameter=Not}"/>
             </StackPanel>
         </Border>

@@ -27,7 +27,10 @@ public sealed class StorageHealthInfo
     /// <summary>Windows' own basic verdict, used when the drive shares no percentage.</summary>
     public bool WindowsReportsHealthy { get; init; }
 
-    public string HealthDisplay => HealthPercent is { } p ? $"{p}%" : "\u2013";
+    public string HealthDisplay => HealthPercent is { } p ? $"{p}%" : HealthLabel;
+
+    /// <summary>Second line under the figure; empty when the figure is already the label.</summary>
+    public string HealthCaption => HealthPercent is null ? "" : HealthLabel;
 
     public string HealthLabel => (IsFailurePredicted, HealthPercent) switch
     {
