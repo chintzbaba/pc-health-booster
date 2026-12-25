@@ -25,7 +25,9 @@ public partial class App : Application
         Resources.MergedDictionaries.Add(next);
         if (_palette is not null) Resources.MergedDictionaries.Remove(_palette);
         _palette = next;
-        ApplicationAccentColorManager.Apply(Color.FromRgb(0x0E, 0x85, 0x77), theme);
+        // Dark teal under white text in light mode, light teal under dark text in dark mode.
+        var accent = theme == ApplicationTheme.Dark ? Color.FromRgb(0x4C, 0xC7, 0xB6) : Color.FromRgb(0x0B, 0x6B, 0x60);
+        ApplicationAccentColorManager.Apply(accent, accent, accent, accent);
     }
 
     protected override void OnStartup(StartupEventArgs e)

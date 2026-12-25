@@ -17,7 +17,7 @@ public sealed partial class StartupItem(StartupEntry entry, Func<StartupItem, bo
     public string Detail { get; } = string.Join(", ", new[]
     {
         entry.TargetMissing ? "Program no longer installed" : entry.Publisher,
-        entry.IsAllUsers ? "for all users" : "only for you"
+        entry.IsAllUsers ? "All users" : "Only you"
     }.Where(s => s.Length > 0));
 
     /// <summary>Applies the change to Windows first; if that fails the switch goes back.</summary>
