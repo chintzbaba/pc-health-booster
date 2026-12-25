@@ -19,8 +19,13 @@ public sealed partial class DashboardViewModel(IStorageHealthService storage, IB
     [ObservableProperty] private DiskSpaceInfo? _systemDrive;
     [ObservableProperty] private MemoryInfo? _memory;
 
-    public string DiskText => SystemDrive is { } d ? ByteSize.Format(d.FreeBytes) : "\u2013";
-    public string MemoryText => Memory is { } m ? $"{m.UsedPercent}%" : "\u2013";
+    protected override bool ReloadsAfterChanges => true;
+
+    public int DriveColumns => Math.Clamp(Drives.Count, 1, 2);
+    partial void OnDrivesChanged(IReadOnlyList<StorageHealthInfo> value) => OnPropertyChanged(nameof(DriveColumns));
+
+    public string DiskText => SystemDrive is { } d ? $"{ByteSize.Format(d.FreeBytes)} free of {ByteSize.Format(d.TotalBytes)}" : "";
+    public string MemoryText => Memory is { } m ? $"{m.UsedPercent}% of {ByteSize.Format(m.TotalBytes)} in use" : "";
     partial void OnSystemDriveChanged(DiskSpaceInfo? value) => OnPropertyChanged(nameof(DiskText));
     partial void OnMemoryChanged(MemoryInfo? value) => OnPropertyChanged(nameof(MemoryText));
 
@@ -47,7 +52,7 @@ public sealed partial class DashboardViewModel(IStorageHealthService storage, IB
             Drives = await drivesTask;
             Battery = await batteryTask;
             var enabled = (await startupTask).Count(e => e.IsEnabled);
-            StartupText = enabled.ToString();
+            StartupText = enabled == 1 ? "1 app" : $"{enabled} apps";
             var junk = (await junkTask).Sum(s => s.Bytes);
             JunkText = ByteSize.Format(junk);
 
@@ -56,13 +61,13 @@ public sealed partial class DashboardViewModel(IStorageHealthService storage, IB
             Headline = Overall switch
             {
                 Severity.Critical => "Your PC needs attention now",
-                Severity.Attention => "A few things need your attention",
+                Severity.Attention => Issues.Count == 1 ? "One thing needs your attention" : "A few things need your attention",
                 _ => "Your PC is in good shape"
             };
             Subheadline = Issues.Count switch
             {
                 0 => "No problems found.",
-                1 => "1 recommendation below.",
+                1 => "See the recommendation below.",
                 _ => $"{Issues.Count} recommendations below."
             };
             finished = true;

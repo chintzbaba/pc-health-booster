@@ -79,7 +79,8 @@ public class ViewModelTests
         await vm.CleanCommand.ExecuteAsync(null);
 
         Assert.Equal(["a"], service.Cleaned);
-        Assert.Equal("Freed 2 KB. 1 files in use were left alone.", vm.StatusMessage);
+        Assert.Equal("Freed 2 KB", vm.Headline);
+        Assert.Equal("1 file in use was left alone.", vm.StatusMessage);
         Assert.False(vm.CleanCommand.CanExecute(null));
     }
 
@@ -125,8 +126,27 @@ public class ViewModelTests
     {
         var vm = Dashboard();
         await vm.RefreshCommand.ExecuteAsync(null);
-        Assert.Equal((Severity.Good, "Your PC is in good shape", "2 KB", "1", "40%", false),
+        Assert.Equal((Severity.Good, "Your PC is in good shape", "2 KB", "1 app", "40% of 100 bytes in use", false),
             (vm.Overall!.Value, vm.Headline, vm.JunkText, vm.StartupText, vm.MemoryText, vm.IsBusy));
+    }
+
+    [Fact]
+    public async Task Dashboard_ReloadsOnlyAfterSomethingChanged()
+    {
+        var dashboard = Dashboard();
+        var loads = 0;
+        dashboard.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(dashboard.IsBusy) && dashboard.IsBusy) loads++; };
+        dashboard.LoadIfNeeded();
+        await (dashboard.RefreshCommand.ExecutionTask ?? Task.CompletedTask);
+        dashboard.LoadIfNeeded();
+        Assert.Equal(1, loads);
+
+        var startup = new StartupViewModel(new FakeStartup());
+        await startup.RefreshCommand.ExecuteAsync(null);
+        startup.Items[0].IsEnabled = false;
+        Assert.Equal("0 of 1 apps start with Windows", startup.Headline);
+        dashboard.LoadIfNeeded();
+        Assert.Equal(2, loads);
     }
 
     [Fact]

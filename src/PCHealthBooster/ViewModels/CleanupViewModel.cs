@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PCHealthBooster.Models;
 using PCHealthBooster.Services;
+using Wpf.Ui.Controls;
 
 namespace PCHealthBooster.ViewModels;
 
@@ -13,13 +14,26 @@ public sealed partial class CleanupItem(CleanupCategory category) : ObservableOb
     [ObservableProperty] private bool _isSelected = category.SelectedByDefault;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SizeText))]
+    [NotifyPropertyChangedFor(nameof(SizeText), nameof(HasFiles))]
     private CleanupScan? _scan;
+
+    public bool HasFiles => Scan?.Bytes > 0;
+
+    public SymbolRegular Icon => Category.Id switch
+    {
+        "windows-temp" => SymbolRegular.Window24,
+        "shader-cache" => SymbolRegular.Games24,
+        "crash-reports" => SymbolRegular.Bug24,
+        "windows-update" => SymbolRegular.ArrowDownload24,
+        CleanupCategory.RecycleBinId => SymbolRegular.Delete24,
+        var id when id.StartsWith("browser-", StringComparison.Ordinal) => SymbolRegular.Globe24,
+        _ => SymbolRegular.Document24
+    };
 
     public string SizeText => Scan switch
     {
         null => "",
-        { Files: 0 } => "Nothing to clean",
+        { Bytes: 0 } => "Nothing to clean",
         var s => ByteSize.Format(s.Bytes)
     };
 }
@@ -32,6 +46,7 @@ public sealed partial class CleanupViewModel(ICleanupService service, IDialogs d
     [NotifyCanExecuteChangedFor(nameof(CleanCommand))]
     private long _selectedBytes;
 
+    [ObservableProperty] private string _headline = "Checking for unneeded files";
     [ObservableProperty] private string _cleanButtonText = "Clean";
 
     public override IAsyncRelayCommand LoadCommand => ScanCommand;
@@ -41,7 +56,8 @@ public sealed partial class CleanupViewModel(ICleanupService service, IDialogs d
     {
         await RescanAsync();
         var total = Items.Sum(i => i.Scan?.Bytes ?? 0);
-        return total == 0 ? "Nothing to clean up." : $"Found {ByteSize.Format(total)} that can be removed.";
+        Headline = total == 0 ? "Nothing to clean up" : $"{ByteSize.Format(total)} can be removed";
+        return "Nothing is deleted until you confirm.";
     });
 
     private bool CanClean() => SelectedBytes > 0;
@@ -49,7 +65,7 @@ public sealed partial class CleanupViewModel(ICleanupService service, IDialogs d
     [RelayCommand(CanExecute = nameof(CanClean))]
     private async Task CleanAsync()
     {
-        var chosen = Items.Where(i => i.IsSelected && i.Scan?.Files > 0).ToList();
+        var chosen = Items.Where(i => i.IsSelected && i.HasFiles).ToList();
         if (chosen.Count == 0) return;
 
         var list = string.Join(Environment.NewLine, chosen.Select(i => $"•  {i.Category.Name} ({i.SizeText})"));
@@ -68,9 +84,10 @@ public sealed partial class CleanupViewModel(ICleanupService service, IDialogs d
                 if (result.Note is not null) notes.Add(result.Note);
             }
             await RescanAsync();
-            var message = $"Freed {ByteSize.Format(freed)}.";
-            if (skipped > 0) message += $" {skipped:N0} files in use were left alone.";
-            return string.Join(" ", notes.Prepend(message));
+            MarkChanged();
+            Headline = $"Freed {ByteSize.Format(freed)}";
+            if (skipped > 0) notes.Insert(0, skipped == 1 ? "1 file in use was left alone." : $"{skipped:N0} files in use were left alone.");
+            return notes.Count == 0 ? "All done." : string.Join(" ", notes);
         });
     }
 

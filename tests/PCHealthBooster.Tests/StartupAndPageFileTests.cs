@@ -13,6 +13,14 @@ public class StartupAndPageFileTests
     [InlineData("", null)]
     public void ExtractExecutable(string command, string? expected) => Assert.Equal(expected, StartupService.ExtractExecutable(command));
 
+    [Theory]
+    [InlineData("com.todesktop.25020447d4kq915", @"C:\a\p.exe", "Perplexity", "Perplexity")]
+    [InlineData("Tool.lnk", null, null, "Tool")]
+    [InlineData("MyScript", @"C:\Windows\System32\cmd.exe", "Windows Command Processor", "MyScript")]
+    [InlineData("Discord", @"C:\a\Update.exe", "Some updater", "Discord")]
+    public void FriendlyName(string name, string? exe, string? description, string expected) =>
+        Assert.Equal(expected, new StartupEntry(name, "x", StartupSource.UserRun, true, "", false, exe, description).FriendlyName);
+
     [Fact]
     public void ApprovedState_MatchesTaskManagerFormat()
     {

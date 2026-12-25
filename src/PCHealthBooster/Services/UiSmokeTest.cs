@@ -38,7 +38,7 @@ internal sealed class UiSmokeTest(string folder) : TraceListener
         {
             foreach (var theme in new[] { ApplicationTheme.Dark, ApplicationTheme.Light })
             {
-                ApplicationThemeManager.Apply(theme, Wpf.Ui.Controls.WindowBackdropType.None);
+                ApplicationThemeManager.Apply(theme, Wpf.Ui.Controls.WindowBackdropType.None, false);
                 foreach (var page in Enum.GetValues<AppPage>())
                 {
                     try { window.GoTo(page); }
@@ -128,7 +128,7 @@ internal sealed class UiSmokeTest(string folder) : TraceListener
         }
     }
 
-    private static IEnumerable<T> Find<T>(DependencyObject root) where T : DependencyObject
+    internal static IEnumerable<T> Find<T>(DependencyObject root) where T : DependencyObject
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
         {

@@ -7,8 +7,27 @@ namespace PCHealthBooster.Services;
 
 public enum StartupSource { UserRun, MachineRun, MachineRun32, UserFolder, CommonFolder }
 
-public sealed record StartupEntry(string Name, string Command, StartupSource Source, bool IsEnabled, string Publisher, bool TargetMissing)
+public sealed record StartupEntry(string Name, string Command, StartupSource Source, bool IsEnabled, string Publisher, bool TargetMissing,
+    string? Executable = null, string? Description = null)
 {
+    private static readonly string[] Launchers =
+        ["cmd", "powershell", "pwsh", "rundll32", "wscript", "cscript", "mshta", "explorer", "conhost", "java", "javaw", "python", "pythonw"];
+
+    /// <summary>The program's own description when it has a useful one; registry names are often codes.</summary>
+    public string FriendlyName
+    {
+        get
+        {
+            var name = Name.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) ? Name[..^4] : Name;
+            var program = System.IO.Path.GetFileNameWithoutExtension(Executable ?? "");
+            return string.IsNullOrWhiteSpace(Description) || Description.Length > 60
+                || Description.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+                || program.Equals("Update", StringComparison.OrdinalIgnoreCase)
+                || Launchers.Contains(program, StringComparer.OrdinalIgnoreCase)
+                ? name : Description;
+        }
+    }
+
     public bool IsAllUsers => Source is not (StartupSource.UserRun or StartupSource.UserFolder);
 }
 
@@ -83,15 +102,21 @@ public sealed class StartupService : IStartupService
     private static StartupEntry Create(string name, string command, StartupSource source, RegistryKey? approved, string? executable)
     {
         var publisher = "";
+        string? description = null;
         var exists = executable is not null && File.Exists(executable);
         if (exists)
         {
-            try { publisher = FileVersionInfo.GetVersionInfo(executable!).CompanyName?.Trim() ?? ""; }
+            try
+            {
+                var info = FileVersionInfo.GetVersionInfo(executable!);
+                publisher = info.CompanyName?.Trim() ?? "";
+                description = info.FileDescription?.Trim();
+            }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
         // A bare name such as "rundll32.exe" is resolved by Windows, so only full paths can be called missing.
         var missing = !exists && executable is not null && Path.IsPathFullyQualified(executable);
-        return new(name, command, source, IsApproved(approved?.GetValue(name) as byte[]), publisher, missing);
+        return new(name, command, source, IsApproved(approved?.GetValue(name) as byte[]), publisher, missing, exists ? executable : null, description);
     }
 
     /// <summary>No value means never toggled (enabled); otherwise an odd first byte means disabled.</summary>

@@ -1,23 +1,33 @@
-<Page x:Class="PCHealthBooster.Views.AboutView"
-      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-      Title="About" Style="{StaticResource PageStyle}">
+<UserControl x:Class="PCHealthBooster.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:s="clr-namespace:PCHealthBooster.Services"
+             Style="{StaticResource PageStyle}">
     <StackPanel Style="{StaticResource PageBody}">
-        <TextBlock Text="PC Health Booster" Style="{StaticResource PageTitle}"/>
-        <TextBlock x:Name="VersionText" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+        <Border Style="{StaticResource Banner}"><DockPanel>
+            <Image Source="/Resources/logo.png" Width="64" Height="64" Margin="0,0,22,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="PC Health Booster" Style="{StaticResource PageTitle}" Foreground="White"/>
+                <TextBlock x:Name="VersionText" Style="{StaticResource BannerText}"/>
+            </StackPanel>
+        </DockPanel></Border>
+
+        <TextBlock Text="Ownership" Style="{StaticResource SectionTitle}"/>
+        <TextBlock TextWrapping="Wrap" Text="© 2026 Sayvtech Solutions. All rights reserved. PC Health Booster is proprietary software, licensed for use under the license agreement."/>
+        <WrapPanel Margin="0,12,0,0">
+            <ui:Button Content="License agreement" Tag="LICENSE.txt" Click="OnShowDocument" Margin="0,0,8,8"/>
+            <ui:Button Content="Third-party notices" Tag="THIRD-PARTY-NOTICES.txt" Click="OnShowDocument" Margin="0,0,8,8"/>
+        </WrapPanel>
+        <Border x:Name="DocumentCard" Style="{StaticResource Card}" Visibility="Collapsed">
+            <ScrollViewer x:Name="DocumentScroller" MaxHeight="300" VerticalScrollBarVisibility="Auto"><TextBlock x:Name="DocumentText" TextWrapping="Wrap" FontSize="13"/></ScrollViewer>
+        </Border>
 
         <TextBlock Text="Privacy" Style="{StaticResource SectionTitle}"/>
         <TextBlock TextWrapping="Wrap" Text="This app works entirely on your PC. It doesn't collect or send any data, and it never connects to the internet."/>
-
         <TextBlock Text="About the health figures" Style="{StaticResource SectionTitle}"/>
         <TextBlock TextWrapping="Wrap" Text="Percentages come from what your drives and battery report about themselves. Any drive can fail without warning, so always keep a backup of important files."/>
-
         <TextBlock Text="Help and troubleshooting" Style="{StaticResource SectionTitle}"/>
         <TextBlock TextWrapping="Wrap" Text="If something goes wrong, the log file shows what happened."/>
         <ui:Button Content="Open log folder" Click="OnOpenLogs" Margin="0,12,0,0"/>
-
-        <TextBlock Text="Open-source software" Style="{StaticResource SectionTitle}"/>
-        <TextBlock TextWrapping="Wrap" Style="{StaticResource Muted}" Text="Built with .NET, WPF UI by Leszek Pomianowski and contributors, and the .NET Community Toolkit, all under the MIT License. Full notices are in THIRD-PARTY-NOTICES.txt in the app folder."/>
     </StackPanel>
-</Page>
+</UserControl>

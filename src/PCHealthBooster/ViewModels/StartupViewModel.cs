@@ -1,21 +1,23 @@
 using System.Collections.ObjectModel;
+using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PCHealthBooster.Services;
 
 namespace PCHealthBooster.ViewModels;
 
-public sealed partial class StartupItem(StartupEntry entry, Func<StartupItem, bool, bool> apply) : ObservableObject
+public sealed partial class StartupItem(StartupEntry entry, Func<StartupItem, bool, bool> apply, Action changed) : ObservableObject
 {
     private bool _isEnabled = entry.IsEnabled;
 
     public StartupEntry Entry { get; } = entry;
-    public string DisplayName { get; } = entry.Name.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) ? entry.Name[..^4] : entry.Name;
+    public string DisplayName { get; } = entry.FriendlyName;
+    public ImageSource? Icon { get; } = AppIcon.Load(entry.Executable);
 
-    public string Detail { get; } = string.Join("  ·  ", new[]
+    public string Detail { get; } = string.Join(", ", new[]
     {
         entry.TargetMissing ? "Program no longer installed" : entry.Publisher,
-        entry.IsAllUsers ? "All users" : "Only you"
+        entry.IsAllUsers ? "for all users" : "only for you"
     }.Where(s => s.Length > 0));
 
     /// <summary>Applies the change to Windows first; if that fails the switch goes back.</summary>
@@ -25,7 +27,11 @@ public sealed partial class StartupItem(StartupEntry entry, Func<StartupItem, bo
         set
         {
             if (_isEnabled == value) return;
-            if (apply(this, value)) _isEnabled = value;
+            if (apply(this, value))
+            {
+                _isEnabled = value;
+                changed();
+            }
             OnPropertyChanged();
         }
     }
@@ -36,6 +42,7 @@ public sealed partial class StartupViewModel(IStartupService service) : PageView
     public ObservableCollection<StartupItem> Items { get; } = [];
 
     [ObservableProperty] private bool _isEmpty;
+    [ObservableProperty] private string _headline = "Startup apps";
 
     public override IAsyncRelayCommand LoadCommand => RefreshCommand;
 
@@ -44,9 +51,10 @@ public sealed partial class StartupViewModel(IStartupService service) : PageView
     {
         var entries = await service.GetEntriesAsync();
         Items.Clear();
-        foreach (var entry in entries) Items.Add(new StartupItem(entry, Apply));
+        foreach (var entry in entries) Items.Add(new StartupItem(entry, Apply, UpdateHeadline));
         IsEmpty = Items.Count == 0;
-        return Summary();
+        UpdateHeadline();
+        return "";
     });
 
     private bool Apply(StartupItem item, bool enabled)
@@ -54,6 +62,7 @@ public sealed partial class StartupViewModel(IStartupService service) : PageView
         try
         {
             service.SetEnabled(item.Entry, enabled);
+            MarkChanged();
             StatusMessage = enabled ? $"{item.DisplayName} will start with Windows." : $"{item.DisplayName} won't start with Windows any more.";
             return true;
         }
@@ -65,5 +74,5 @@ public sealed partial class StartupViewModel(IStartupService service) : PageView
         }
     }
 
-    private string Summary() => $"{Items.Count(i => i.IsEnabled)} of {Items.Count} are on.";
+    private void UpdateHeadline() => Headline = $"{Items.Count(i => i.IsEnabled)} of {Items.Count} apps start with Windows";
 }

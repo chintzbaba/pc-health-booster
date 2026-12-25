@@ -21,7 +21,11 @@ public sealed class BatteryHealthInfo
         _ => "Consider replacement"
     };
 
-    public string HealthDisplay => HealthPercent is { } p ? $"{p}%" : "\u2013";
+    public string HealthDisplay => HealthPercent is { } p ? $"{p}%" : "Unknown";
+    public string HealthCaption => HealthPercent is null ? "" : HealthLabel;
+
+    /// <summary>Good, Attention or Critical; picks the colour of the health bar.</summary>
+    public string Level => HealthPercent < 45 ? "Critical" : HealthPercent < 65 ? "Attention" : "Good";
 
     public string Summary
     {
@@ -29,8 +33,8 @@ public sealed class BatteryHealthInfo
         {
             var parts = new List<string> { $"{Status}, {CurrentChargePercent ?? 0}% charged" };
             if (FullChargeCapacityMwh is { } full && DesignCapacityMwh is { } design)
-                parts.Add($"holds {full / 1000.0:0.#} of its original {design / 1000.0:0.#} Wh");
-            return string.Join("  ·  ", parts);
+                parts.Add($"Holds {full / 1000.0:0.#} of its original {design / 1000.0:0.#} Wh");
+            return string.Join(". ", parts) + ".";
         }
     }
 }

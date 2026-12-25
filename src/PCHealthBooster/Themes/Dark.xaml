@@ -1,0 +1,14 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Canvas" Color="#0F1B1B"/>
+    <SolidColorBrush x:Key="Surface" Color="#1A2B2A"/>
+    <SolidColorBrush x:Key="Line" Color="#2C4442"/>
+    <SolidColorBrush x:Key="Ink" Color="#E9F3F2"/>
+    <SolidColorBrush x:Key="InkSoft" Color="#A6BDBA"/>
+    <SolidColorBrush x:Key="Chassis" Color="#142423"/>
+    <SolidColorBrush x:Key="Track" Color="#304846"/>
+    <SolidColorBrush x:Key="Good" Color="#3CC796"/>
+    <SolidColorBrush x:Key="Warn" Color="#EBAE3C"/>
+    <SolidColorBrush x:Key="Bad" Color="#F07A74"/>
+    <SolidColorBrush x:Key="Chip" Color="#1F3F3C"/>
+    <SolidColorBrush x:Key="ChipInk" Color="#7FD6C9"/>
+</ResourceDictionary>

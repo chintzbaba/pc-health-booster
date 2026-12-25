@@ -1,56 +1,61 @@
-<Page x:Class="PCHealthBooster.Views.PerformanceView"
-      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-      Title="Performance" Style="{StaticResource PageStyle}">
+<UserControl x:Class="PCHealthBooster.Views.PerformanceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:s="clr-namespace:PCHealthBooster.Services"
+             Style="{StaticResource PageStyle}">
     <StackPanel Style="{StaticResource PageBody}">
-        <TextBlock Text="Performance" Style="{StaticResource PageTitle}"/>
-        <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Muted}" Margin="0,4,0,0" MinHeight="18"/>
+        <Border Style="{StaticResource Banner}"><StackPanel>
+            <TextBlock Text="Tune this PC" Style="{StaticResource PageTitle}" Foreground="White"/>
+            <TextBlock Text="Choose between battery life and speed. These are Windows' own settings, and you can change them back at any time." Style="{StaticResource BannerText}"/>
+        </StackPanel></Border>
+        <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Margin="0,12,0,0" MinHeight="20"/>
 
-        <TextBlock Text="Power mode" Style="{StaticResource SectionTitle}" Margin="0,16,0,8"/>
-        <Border Style="{StaticResource Card}">
-            <StackPanel>
-                <StackPanel Visibility="{Binding SupportsModes, Converter={StaticResource VisibleWhen}}">
-                    <RadioButton GroupName="Mode" Content="Best power efficiency: longest battery life" IsChecked="{Binding IsEfficiency}"/>
-                    <RadioButton GroupName="Mode" Content="Balanced: recommended for everyday use" IsChecked="{Binding IsBalanced}"/>
-                    <RadioButton GroupName="Mode" Content="Best performance: fastest, uses more power and runs warmer" IsChecked="{Binding IsPerformance}"/>
-                </StackPanel>
-                <TextBlock Text="Power modes need the Balanced power plan and a PC that supports them. Choose Balanced below to use them." Style="{StaticResource Muted}"
-                           Visibility="{Binding SupportsModes, Converter={StaticResource VisibleWhen}, ConverterParameter=Not}"/>
-            </StackPanel>
+        <TextBlock Text="Power mode" Style="{StaticResource SectionTitle}" Margin="0,8,0,10"/>
+        <UniformGrid Columns="3" Margin="-4,0" Visibility="{Binding SupportsModes, Converter={StaticResource VisibleWhen}, FallbackValue=Collapsed}">
+            <RadioButton Style="{StaticResource ChoiceCard}" Tag="{x:Static ui:SymbolRegular.LeafOne24}" IsChecked="{Binding IsEfficiency}" AutomationProperties.Name="Best power efficiency"><StackPanel>
+                <TextBlock Text="Best power efficiency" Style="{StaticResource Strong}"/>
+                <TextBlock Text="Longest battery life" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+            </StackPanel></RadioButton>
+            <RadioButton Style="{StaticResource ChoiceCard}" Tag="{x:Static ui:SymbolRegular.Scales24}" IsChecked="{Binding IsBalanced}" AutomationProperties.Name="Balanced"><StackPanel>
+                <TextBlock Text="Balanced" Style="{StaticResource Strong}"/>
+                <TextBlock Text="Best for everyday use" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+            </StackPanel></RadioButton>
+            <RadioButton Style="{StaticResource ChoiceCard}" Tag="{x:Static ui:SymbolRegular.Flash24}" IsChecked="{Binding IsPerformance}" AutomationProperties.Name="Best performance"><StackPanel>
+                <TextBlock Text="Best performance" Style="{StaticResource Strong}"/>
+                <TextBlock Text="Fastest, but uses more power and runs warmer" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+            </StackPanel></RadioButton>
+        </UniformGrid>
+        <Border Style="{StaticResource Card}" Visibility="{Binding SupportsModes, Converter={StaticResource VisibleWhen}, ConverterParameter=Not}">
+            <TextBlock Text="Power modes need the Balanced power plan and a PC that supports them. Choose Balanced below to use them." Style="{StaticResource Muted}"/>
         </Border>
 
         <TextBlock Text="Power plan" Style="{StaticResource SectionTitle}"/>
-        <Border Style="{StaticResource Card}">
-            <DockPanel>
-                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Plans}" SelectedItem="{Binding SelectedPlan}" DisplayMemberPath="Name"
-                          MinWidth="220" Margin="16,0,0,0" AutomationProperties.Name="Power plan"/>
-                <TextBlock Text="The overall Windows power profile. Many newer laptops offer only Balanced." Style="{StaticResource Muted}" VerticalAlignment="Center"/>
-            </DockPanel>
-        </Border>
+        <Border Style="{StaticResource Card}"><DockPanel>
+            <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Plans}" SelectedItem="{Binding SelectedPlan}" DisplayMemberPath="Name"
+                      MinWidth="200" Margin="16,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="Power plan"/>
+            <Border Style="{StaticResource IconChip}"><ui:SymbolIcon Style="{StaticResource ChipIcon}" Symbol="BatteryCharge24"/></Border>
+            <TextBlock Text="The overall Windows power profile. Many newer laptops offer only Balanced." Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+        </DockPanel></Border>
 
         <TextBlock Text="Virtual memory" Style="{StaticResource SectionTitle}"/>
-        <Border Style="{StaticResource Card}">
-            <StackPanel>
-                <TextBlock Text="Disk space Windows uses when memory runs low. Automatic is best for most PCs." Style="{StaticResource Muted}"/>
-                <TextBlock Text="{Binding PageFileSummary}" Style="{StaticResource Muted}" Margin="0,0,0,12"/>
-                <ui:ToggleSwitch IsChecked="{Binding IsAutomatic}" Content="Let Windows manage the size"/>
-                <StackPanel Orientation="Horizontal" Margin="0,12,0,0" Visibility="{Binding IsAutomatic, Converter={StaticResource VisibleWhen}, ConverterParameter=Not}">
+        <Border Style="{StaticResource Card}" Padding="16"><StackPanel>
+            <TextBlock Text="Disk space Windows uses when memory runs low. Automatic is best for most PCs." Style="{StaticResource Muted}"/>
+            <TextBlock Text="{Binding PageFileSummary}" Style="{StaticResource Muted}" Margin="0,0,0,12"/>
+            <ui:ToggleSwitch IsChecked="{Binding IsAutomatic}" Content="Let Windows manage the size"/>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0" Visibility="{Binding IsAutomatic, Converter={StaticResource VisibleWhen}, ConverterParameter=Not}">
                     <StackPanel Margin="0,0,16,0">
                         <TextBlock Text="Minimum (MB)" Style="{StaticResource Muted}" Margin="0,0,0,4"/>
                         <ui:NumberBox Value="{Binding InitialMb, Mode=TwoWay}" Minimum="0" MaxDecimalPlaces="0" SmallChange="1024" Width="170" AutomationProperties.Name="Minimum size in megabytes"/>
                     </StackPanel>
-                    <StackPanel>
+                    <StackPanel Margin="0,0,16,0">
                         <TextBlock Text="Maximum (MB)" Style="{StaticResource Muted}" Margin="0,0,0,4"/>
                         <ui:NumberBox Value="{Binding MaximumMb, Mode=TwoWay}" Minimum="0" MaxDecimalPlaces="0" SmallChange="1024" Width="170" AutomationProperties.Name="Maximum size in megabytes"/>
                     </StackPanel>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                    <ui:Button Content="Save" Command="{Binding ApplyPageFileCommand}" IsEnabled="{Binding IsIdle}"/>
-                    <TextBlock Text="Restart your PC to finish." Style="{StaticResource Strong}" VerticalAlignment="Center" Margin="16,0,0,0"
-                               Visibility="{Binding RestartNeeded, Converter={StaticResource VisibleWhen}}"/>
-                </StackPanel>
             </StackPanel>
-        </Border>
+            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                <ui:Button Content="Save" Appearance="Primary" Command="{Binding ApplyPageFileCommand}" IsEnabled="{Binding IsIdle}"/>
+                <TextBlock Text="Restart your PC to finish." Style="{StaticResource Strong}" VerticalAlignment="Center" Margin="16,0,0,0" Visibility="{Binding RestartNeeded, Converter={StaticResource VisibleWhen}, FallbackValue=Collapsed}"/>
+            </StackPanel>
+        </StackPanel></Border>
     </StackPanel>
-</Page>
+</UserControl>

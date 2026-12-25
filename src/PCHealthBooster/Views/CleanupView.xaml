@@ -1,33 +1,51 @@
-<Page x:Class="PCHealthBooster.Views.CleanupView"
-      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-      Title="Cleanup" Style="{StaticResource PageStyle}">
+<UserControl x:Class="PCHealthBooster.Views.CleanupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:s="clr-namespace:PCHealthBooster.Services"
+             Style="{StaticResource PageStyle}">
     <StackPanel Style="{StaticResource PageBody}">
-        <TextBlock Text="Cleanup" Style="{StaticResource PageTitle}"/>
-        <TextBlock Text="Remove files Windows and your apps no longer need. Nothing is deleted until you confirm." Style="{StaticResource Muted}" Margin="0,4,0,16"/>
-        <DockPanel Margin="0,0,0,12">
-            <ui:Button Content="{Binding CleanButtonText}" Appearance="Primary" Command="{Binding CleanCommand}" IsEnabled="{Binding IsIdle}"/>
-            <ui:Button Content="Scan again" Command="{Binding ScanCommand}" IsEnabled="{Binding IsIdle}" Margin="8,0,16,0"/>
-            <ui:ProgressRing IsIndeterminate="True" Width="18" Height="18" Margin="0,0,10,0" Visibility="{Binding IsBusy, Converter={StaticResource VisibleWhen}}"/>
-            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+        <Border Style="{StaticResource Banner}">
+            <DockPanel>
+                <ui:Button DockPanel.Dock="Right" Content="{Binding CleanButtonText}" Style="{StaticResource BannerButton}" Command="{Binding CleanCommand}" VerticalAlignment="Center" Margin="20,0,0,0"/>
+                <ui:ProgressRing IsIndeterminate="True" Width="40" Height="40" Foreground="White" Margin="0,0,20,0" Visibility="{Binding IsBusy, Converter={StaticResource VisibleWhen}, FallbackValue=Collapsed}"/>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Headline}" Style="{StaticResource PageTitle}" Foreground="White"/>
+                    <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource BannerText}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <DockPanel Margin="0,20,0,10">
+            <ui:Button DockPanel.Dock="Right" Content="Scan again" Command="{Binding ScanCommand}" IsEnabled="{Binding IsIdle}"/>
+            <TextBlock Text="Choose what to remove" Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center"/>
         </DockPanel>
         <ItemsControl ItemsSource="{Binding Items}" IsEnabled="{Binding IsIdle}" Focusable="False">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Center" MinWidth="0" Margin="0,0,8,0"
-                                      AutomationProperties.Name="{Binding Category.Name}"/>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" VerticalAlignment="Center" Margin="16,0,0,0"/>
-                            <StackPanel>
-                                <TextBlock Text="{Binding Category.Name}" Style="{StaticResource Strong}"/>
-                                <TextBlock Text="{Binding Category.Description}" Style="{StaticResource Muted}"/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
+            <ItemsControl.ItemTemplate><DataTemplate>
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Center" MinWidth="0" Margin="0,0,8,0" AutomationProperties.Name="{Binding Category.Name}"/>
+                        <Border Style="{StaticResource IconChip}"><ui:SymbolIcon Style="{StaticResource ChipIcon}" Symbol="{Binding Icon}"/></Border>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" VerticalAlignment="Center" Margin="16,0,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontSize" Value="16"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasFiles}" Value="False">
+                                            <Setter Property="FontWeight" Value="Normal"/>
+                                            <Setter Property="FontSize" Value="13"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource InkSoft}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Category.Name}" Style="{StaticResource Strong}"/>
+                            <TextBlock Text="{Binding Category.Description}" Style="{StaticResource Muted}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </DataTemplate></ItemsControl.ItemTemplate>
         </ItemsControl>
     </StackPanel>
-</Page>
+</UserControl>

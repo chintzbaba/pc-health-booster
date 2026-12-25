@@ -7,7 +7,7 @@ using PCHealthBooster.ViewModels;
 
 namespace PCHealthBooster.Views;
 
-public partial class DashboardView : Page
+public partial class DashboardView : UserControl
 {
     public DashboardView()
     {
@@ -15,13 +15,13 @@ public partial class DashboardView : Page
         this.LoadOnce(new DashboardViewModel(new StorageHealthService(), new BatteryHealthService(), new CleanupService(), new StartupService(), new SystemInfo()));
     }
 
-    private void OnFix(object sender, RoutedEventArgs e)
+    private void OnOpen(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { Tag: AppPage page }) (Application.Current.MainWindow as MainWindow)?.GoTo(page);
     }
 }
 
-public partial class CleanupView : Page
+public partial class CleanupView : UserControl
 {
     public CleanupView()
     {
@@ -30,7 +30,7 @@ public partial class CleanupView : Page
     }
 }
 
-public partial class StartupView : Page
+public partial class StartupView : UserControl
 {
     public StartupView()
     {
@@ -39,7 +39,7 @@ public partial class StartupView : Page
     }
 }
 
-public partial class PerformanceView : Page
+public partial class PerformanceView : UserControl
 {
     public PerformanceView()
     {
@@ -48,12 +48,21 @@ public partial class PerformanceView : Page
     }
 }
 
-public partial class AboutView : Page
+public partial class AboutView : UserControl
 {
     public AboutView()
     {
         InitializeComponent();
-        VersionText.Text = $"Version {App.Version}";
+        VersionText.Text = $"Version {App.Version}, by Sayvtech Solutions";
+    }
+
+    private void OnShowDocument(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string file }) return;
+        var path = Path.Combine(AppContext.BaseDirectory, file);
+        DocumentText.Text = File.Exists(path) ? File.ReadAllText(path) : $"{file} is missing. Reinstall the app to restore it.";
+        DocumentCard.Visibility = Visibility.Visible;
+        DocumentScroller.ScrollToTop();
     }
 
     private void OnOpenLogs(object sender, RoutedEventArgs e)
@@ -65,16 +74,10 @@ public partial class AboutView : Page
 
 internal static class PageExtensions
 {
-    /// <summary>Pages stay cached while the app is open, so load data only the first time each is shown.</summary>
-    public static void LoadOnce(this Page page, PageViewModel model)
+    /// <summary>Pages stay cached while the app is open. Data loads when first shown, and again if something it depends on changed.</summary>
+    public static void LoadOnce(this UserControl page, PageViewModel model)
     {
         page.DataContext = model;
-        page.Loaded += OnLoaded;
-
-        void OnLoaded(object sender, RoutedEventArgs e)
-        {
-            page.Loaded -= OnLoaded;
-            model.LoadCommand.Execute(null);
-        }
+        page.Loaded += (_, _) => (page.DataContext as PageViewModel)?.LoadIfNeeded();
     }
 }

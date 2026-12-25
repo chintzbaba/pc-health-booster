@@ -42,15 +42,21 @@ public sealed class StorageHealthInfo
         _ => "Poor"
     };
 
-    public string Summary
+    /// <summary>Good, Attention or Critical; picks the colour of the health bar.</summary>
+    public string Level => IsFailurePredicted || HealthPercent < 50 ? "Critical" : HealthPercent < 70 ? "Attention" : "Good";
+
+    public string Kind
     {
         get
         {
-            var kind = MediaKind switch { MediaKind.NvmeSsd => "NVMe SSD", MediaKind.Ssd => "SSD", MediaKind.Hdd => "Hard disk", _ => "Drive" };
-            var parts = new List<string> { $"{ConnectionKind} {kind}", ByteSize.Format(SizeBytes) };
-            if (TemperatureCelsius is { } t) parts.Add($"{t:0} °C");
-            if (PowerOnHours is { } h) parts.Add($"{h:N0} hours used");
-            return string.Join("  ·  ", parts);
+            var kind = MediaKind switch { MediaKind.NvmeSsd => "NVMe SSD", MediaKind.Ssd => "SSD", MediaKind.Hdd => "hard disk", _ => "drive" };
+            return $"{ConnectionKind} {kind}, {ByteSize.Format(SizeBytes)}";
         }
     }
+
+    public string Usage => string.Join(", ", new[]
+    {
+        TemperatureCelsius is { } t ? $"{t:0} °C" : null,
+        PowerOnHours is { } h ? $"{h:N0} hours used" : null
+    }.OfType<string>());
 }

@@ -47,5 +47,16 @@ if ($code -or (Get-ChildItem "$out/ui/*.png").Count -ne 16) {
     throw 'UI test failed'
 }
 
+Write-Host "`n== Normal start" -ForegroundColor Cyan
+$log = "$env:LOCALAPPDATA/PCHealthBooster/logs/app.log"
+$before = if (Test-Path $log) { (Get-Content $log).Count } else { 0 }
+$p = Start-Process "$out/publish/PCHealthBooster.exe" -PassThru
+Start-Sleep 15
+$p.Refresh()
+$new = Get-Content $log | Select-Object -Skip $before
+if ($p.HasExited -or $p.MainWindowHandle -eq 0 -or ($new -match ' ERROR ')) { $new; throw 'The app did not start normally' }
+$p.Kill()
+$p.WaitForExit()
+
 Compress-Archive "$out/publish/*" "$out/release/PCHealthBooster-$Version-portable-x64.zip"
 Write-Host "`nDone. Packages are in $out/release" -ForegroundColor Green

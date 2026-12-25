@@ -2,6 +2,8 @@
 
 Windows 10/11 (x64) utility that checks drive and battery health, removes unneeded files, manages startup apps, and adjusts power and virtual memory settings. C#, WPF, .NET 10.
 
+Copyright (c) 2026 Sayvtech Solutions. All rights reserved. This is proprietary software: being able to read this code gives no right to use, copy or distribute it. See `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt`.
+
 ## Build and test
 
 Needs Windows and the .NET 10 SDK.

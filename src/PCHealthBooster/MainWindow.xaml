@@ -1,33 +1,37 @@
 <ui:FluentWindow x:Class="PCHealthBooster.MainWindow"
-                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-                 xmlns:views="clr-namespace:PCHealthBooster.Views"
+                 xmlns:s="clr-namespace:PCHealthBooster.Services"
                  Title="PC Health Booster" Icon="Resources/app.ico"
-                 Width="1100" Height="760" MinWidth="760" MinHeight="520"
+                 Width="1140" Height="800" MinWidth="780" MinHeight="520"
                  WindowStartupLocation="CenterScreen"
-                 ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition/>
-        </Grid.RowDefinitions>
-        <ui:TitleBar Title="PC Health Booster">
-            <ui:TitleBar.Icon>
-                <ui:ImageIcon Source="Resources/app.ico" Width="16" Height="16"/>
-            </ui:TitleBar.Icon>
-        </ui:TitleBar>
-        <ui:NavigationView x:Name="Navigation" Grid.Row="1" PaneDisplayMode="Left" OpenPaneLength="210"
-                           IsBackButtonVisible="Collapsed" IsPaneToggleVisible="False" Navigated="OnNavigated">
-            <ui:NavigationView.MenuItems>
-                <ui:NavigationViewItem Content="Overview" Icon="{ui:SymbolIcon Home24}" TargetPageType="{x:Type views:DashboardView}" NavigationCacheMode="Required"/>
-                <ui:NavigationViewItem Content="Cleanup" Icon="{ui:SymbolIcon Broom24}" TargetPageType="{x:Type views:CleanupView}" NavigationCacheMode="Required"/>
-                <ui:NavigationViewItem Content="Startup apps" Icon="{ui:SymbolIcon Rocket24}" TargetPageType="{x:Type views:StartupView}" NavigationCacheMode="Required"/>
-                <ui:NavigationViewItem Content="Performance" Icon="{ui:SymbolIcon Gauge24}" TargetPageType="{x:Type views:PerformanceView}" NavigationCacheMode="Required"/>
-            </ui:NavigationView.MenuItems>
-            <ui:NavigationView.FooterMenuItems>
-                <ui:NavigationViewItem Content="About" Icon="{ui:SymbolIcon Info24}" TargetPageType="{x:Type views:AboutView}" NavigationCacheMode="Required"/>
-            </ui:NavigationView.FooterMenuItems>
-        </ui:NavigationView>
+                 ExtendsContentIntoTitleBar="True" WindowBackdropType="None">
+    <Grid Background="{DynamicResource Canvas}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="216"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <DockPanel Background="#0A3536">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Background="Transparent" MouseLeftButtonDown="OnDrag">
+                <Image Source="Resources/logo.png" Width="36" Height="36" Margin="22,24,12,26" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="PC Health&#10;Booster" Foreground="White" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,16">
+                <RadioButton Style="{StaticResource NavItem}" Content="About" Tag="{x:Static ui:SymbolRegular.Info24}" CommandParameter="{x:Static s:AppPage.About}" Click="OnNavigate"/>
+                <TextBlock Text="Sayvtech Solutions" Foreground="#9DBFBB" FontSize="12" Margin="26,12,0,0"/>
+            </StackPanel>
+            <StackPanel>
+                <RadioButton Style="{StaticResource NavItem}" Content="Overview" Tag="{x:Static ui:SymbolRegular.Home24}" CommandParameter="{x:Static s:AppPage.Dashboard}" Click="OnNavigate"/>
+                <RadioButton Style="{StaticResource NavItem}" Content="Cleanup" Tag="{x:Static ui:SymbolRegular.Broom24}" CommandParameter="{x:Static s:AppPage.Cleanup}" Click="OnNavigate"/>
+                <RadioButton Style="{StaticResource NavItem}" Content="Startup apps" Tag="{x:Static ui:SymbolRegular.Rocket24}" CommandParameter="{x:Static s:AppPage.Startup}" Click="OnNavigate"/>
+                <RadioButton Style="{StaticResource NavItem}" Content="Performance" Tag="{x:Static ui:SymbolRegular.Gauge24}" CommandParameter="{x:Static s:AppPage.Performance}" Click="OnNavigate"/>
+            </StackPanel>
+        </DockPanel>
+        <DockPanel Grid.Column="1">
+            <ui:TitleBar DockPanel.Dock="Top" Title=""/>
+            <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <ContentControl x:Name="Host" Focusable="False"/>
+            </ScrollViewer>
+        </DockPanel>
     </Grid>
 </ui:FluentWindow>

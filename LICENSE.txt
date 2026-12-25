@@ -1,0 +1,31 @@
+PC Health Booster - End User License Agreement
+Copyright (c) 2026 Sayvtech Solutions. All rights reserved.
+
+By installing or using PC Health Booster ("the Software") you accept this agreement. If you don't accept it, don't install or use the Software.
+
+1. Ownership
+The Software is proprietary and is licensed, not sold. Sayvtech Solutions keeps all rights that this agreement does not expressly give you. Third-party components belong to their owners and are covered by their own licenses, listed in THIRD-PARTY-NOTICES.txt; nothing here limits your rights under those licenses.
+
+2. What you may do
+You may install and use the Software on the number of devices covered by your license, for personal or internal business use.
+
+3. What you may not do
+Unless Sayvtech Solutions agrees in writing or the law allows it, you may not copy the Software for others, sell, rent or sublicense it, change it, reverse engineer it, or remove its ownership notices.
+
+4. Your data
+The Software works on your device and does not send your data to Sayvtech Solutions. Its cleanup feature permanently deletes the files you choose. Keep a backup of anything important.
+
+5. Health information
+Drive and battery figures are estimates based on what the hardware reports. They do not predict or rule out failure.
+
+6. No warranty
+As far as the law allows, the Software is provided "as is", without warranties of any kind.
+
+7. Liability
+As far as the law allows, Sayvtech Solutions is not liable for indirect loss, loss of data or loss of profit, and its total liability is limited to what you paid for the Software in the previous 12 months. Nothing in this agreement removes rights you have by law, including under consumer protection law.
+
+8. Ending this agreement
+Your license ends if you break this agreement. You must then uninstall the Software. You can end it at any time by uninstalling.
+
+9. Law
+The laws of India govern this agreement, and the courts of Mumbai have jurisdiction.

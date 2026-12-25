@@ -3,11 +3,17 @@ PC Health Booster includes the following components, each under the MIT License 
 WPF UI (WPF-UI 3.0.5)
   Copyright (c) 2021-2024 Leszek Pomianowski and WPF UI Contributors
 
+Fluent UI System Icons
+  Copyright (c) 2020 Microsoft Corporation
+
 .NET Community Toolkit (CommunityToolkit.Mvvm 8.2.2)
   Copyright (c) .NET Foundation and Contributors
 
 .NET runtime, WPF and System.Management
   Copyright (c) .NET Foundation and Contributors
+
+The .NET runtime contains further components, listed at
+https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT
 
 MIT License
 

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Media;
 using PCHealthBooster.Services;
 using Wpf.Ui.Appearance;
 
@@ -13,6 +14,19 @@ public partial class App : Application
         typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0";
 
     internal string? UiTestFolder { get; init; }
+
+    private ResourceDictionary? _palette;
+
+    /// <summary>Loads our own colours to match the Windows light or dark setting.</summary>
+    private void ShowPalette(ApplicationTheme theme)
+    {
+        var name = theme == ApplicationTheme.Dark ? "Dark" : "Light";
+        var next = new ResourceDictionary { Source = new Uri($"pack://application:,,,/Themes/{name}.xaml") };
+        Resources.MergedDictionaries.Add(next);
+        if (_palette is not null) Resources.MergedDictionaries.Remove(_palette);
+        _palette = next;
+        ApplicationAccentColorManager.Apply(Color.FromRgb(0x0E, 0x85, 0x77), theme);
+    }
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -28,10 +42,13 @@ public partial class App : Application
             if (MainWindow is not { IsLoaded: true }) Shutdown(1);
         };
 
+        ShowPalette(ApplicationTheme.Light);
+        ApplicationThemeManager.Changed += (theme, _) => ShowPalette(theme);
+
         var window = new MainWindow();
         MainWindow = window;
         if (UiTestFolder is not null) new UiSmokeTest(UiTestFolder).Attach(window);
-        else SystemThemeWatcher.Watch(window);
+        else SystemThemeWatcher.Watch(window, Wpf.Ui.Controls.WindowBackdropType.None, false);
         window.Show();
     }
 
