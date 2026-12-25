@@ -80,7 +80,17 @@ internal sealed class UiSmokeTest(string folder) : TraceListener
         var samples = new SampleData();
         var view = await OpenWithSamplesAsync(window, AppPage.Dashboard, new DashboardViewModel(samples, samples, samples, samples, samples));
         await CaptureAsync(window, $"{theme}-Sample-Warnings");
+        CheckAccent(theme, view);
         view.DataContext = new DashboardViewModel(new StorageHealthService(), new BatteryHealthService(), new CleanupService(), new StartupService(), new SystemInfo());
+    }
+
+    /// <summary>Main buttons must be readable: dark behind white text in light mode, light behind dark text in dark mode.</summary>
+    private void CheckAccent(ApplicationTheme theme, FrameworkElement view)
+    {
+        var button = Find<Wpf.Ui.Controls.Button>(view).FirstOrDefault(b => b.Appearance == Wpf.Ui.Controls.ControlAppearance.Primary && b.IsVisible);
+        if (button?.Background is not SolidColorBrush brush) { _errors.Add($"{theme}: no main button to check"); return; }
+        var light = brush.Color.R * 0.3 + brush.Color.G * 0.59 + brush.Color.B * 0.11 > 128;
+        if (light != (theme == ApplicationTheme.Dark)) _errors.Add($"{theme}: main button has the wrong colour {brush.Color}");
     }
 
     private async Task CheckPowerControlsAsync(MainWindow window, ApplicationTheme theme)

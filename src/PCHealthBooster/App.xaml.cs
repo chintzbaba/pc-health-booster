@@ -28,6 +28,14 @@ public partial class App : Application
         // Dark teal under white text in light mode, light teal under dark text in dark mode.
         var accent = theme == ApplicationTheme.Dark ? Color.FromRgb(0x4C, 0xC7, 0xB6) : Color.FromRgb(0x0B, 0x6B, 0x60);
         ApplicationAccentColorManager.Apply(accent, accent, accent, accent);
+
+        // The library's theme file copies the accent colour while loading, so load it again now the accent is right.
+        for (var i = 0; i < Resources.MergedDictionaries.Count; i++)
+        {
+            var source = Resources.MergedDictionaries[i].Source;
+            if (source?.ToString().Contains("wpf.ui;component/resources/theme/", StringComparison.OrdinalIgnoreCase) == true)
+                Resources.MergedDictionaries[i] = new ResourceDictionary { Source = source };
+        }
     }
 
     protected override void OnStartup(StartupEventArgs e)
