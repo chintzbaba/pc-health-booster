@@ -28,7 +28,8 @@ internal sealed class UiSmokeTest(string folder) : TraceListener
         PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
         PresentationTraceSources.DataBindingSource.Listeners.Add(this);
         Application.Current.DispatcherUnhandledException += (_, e) => { _errors.Add(e.Exception.ToString()); e.Handled = true; };
-        window.Loaded += async (_, _) => await RunAsync(window);
+        // Queued rather than hooked to Loaded, so it still runs and reports if the first page fails to open.
+        window.Dispatcher.InvokeAsync(() => RunAsync(window), DispatcherPriority.ApplicationIdle);
     }
 
     private async Task RunAsync(MainWindow window)
@@ -40,7 +41,8 @@ internal sealed class UiSmokeTest(string folder) : TraceListener
                 ApplicationThemeManager.Apply(theme, Wpf.Ui.Controls.WindowBackdropType.None);
                 foreach (var page in Enum.GetValues<AppPage>())
                 {
-                    window.GoTo(page);
+                    try { window.GoTo(page); }
+                    catch (Exception ex) { _errors.Add($"{page}: {ex}"); continue; }
                     await Task.Delay(1000);
                     var model = (window.CurrentPage as FrameworkElement)?.DataContext as PageViewModel;
                     if (window.CurrentPage is null) _errors.Add($"{page}: page did not open");
