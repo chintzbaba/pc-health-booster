@@ -115,4 +115,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           pre=""; [[ "$GITHUB_REF_NAME" == *-* ]] && pre="--prerelease"
-          gh release create "$GITHUB_REF_NAME" release/* --title "PC Health Booster ${GITHUB_REF_NAME#v}" --generate-notes $pre
+          # The release already exists when it was started from GitHub's own Releases page.
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --title "PC Health Booster ${GITHUB_REF_NAME#v}" --generate-notes $pre
+          gh release upload "$GITHUB_REF_NAME" release/* --clobber
